@@ -1,0 +1,17 @@
+spring:
+  profiles:
+    active: dev
+
+hr:
+  raise:
+    rules:
+      - minYears: 2.5
+        percent: 2
+      - minYears: 10
+        percent: 10
+      - minYears: 5
+        percent: 5
+      - minYears: 15
+        percent: 15
+      - minYears: 20
+        percent: 20
