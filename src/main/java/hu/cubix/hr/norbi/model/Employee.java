@@ -9,6 +9,9 @@ public class Employee {
     private int salary;
     private LocalDateTime employmentStartDate;
 
+    public Employee() {
+    }
+
     public Employee(long id, String job, int salary, LocalDateTime employmentStartDate) {
         this.id = id;
         this.job = job;

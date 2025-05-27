@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+<h1> HR App</h1>
+
+<ul>
+
+    <li th:each="employee : ${employees}">
+        <span th:text="${employee.id}"></span>
+        <span th:text="${employee.job}"></span>
+        <span th:text="${employee.salary}"></span>
+        <span th:text="${employee.employmentStartDate}"></span>
+
+    </li>
+</ul>
+
+<form th:object="${newEmployee}" method="post" th:action="@{/employee}">
+    ID: <input th:field="*{id}"/> <br/>
+    Job title: <input th:field="*{job}"/> <br/>
+    Salary: <input th:field="*{salary}"/> <br/>
+    Employment start date: <input th:field="*{employmentStartDate}"/> <br/>
+    <input type="submit" value="Create">
+</form>
+
+</body>
+</html>

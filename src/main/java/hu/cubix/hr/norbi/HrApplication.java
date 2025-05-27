@@ -34,6 +34,8 @@ public class HrApplication implements CommandLineRunner {
                 new Employee(6, "Developer 6",         100, LocalDateTime.of(2023, 5, 1, 0, 0))   // 1 év
         );
 
+
+
         for (Employee employee : employees) {
             salaryService.giveSalaryRaise(employee);
             System.out.println(employee.getSalary());
