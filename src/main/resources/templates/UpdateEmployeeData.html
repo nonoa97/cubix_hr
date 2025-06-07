@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<head>
+    <title>Update</title>
+</head>
+<body>
+<h2>Update Employee Data</h2>
+<form th:action="@{/update}" th:object="${employee}" method="post">
+    <input type="hidden" th:field="*{id}" />
+    Name: <input th:field="*{name}"/> <br/>
+    Job title: <input th:field="*{job}"/> <br/>
+    Salary: <input th:field="*{salary}"/> <br/>
+    Employment start date: <input th:field="*{employmentStartDate}"/> <br/>
+
+    <button type="submit">Update</button>
+</form>
+</body>
+</html>

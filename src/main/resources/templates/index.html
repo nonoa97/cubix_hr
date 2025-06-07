@@ -12,15 +12,18 @@
 
     <li th:each="employee : ${employees}">
         <span th:text="${employee.id}"></span>
+        <a th:href="@{update/{id}(id=${employee.id})}" th:text="${employee.name}"></a>
         <span th:text="${employee.job}"></span>
         <span th:text="${employee.salary}"></span>
         <span th:text="${employee.employmentStartDate}"></span>
+        <a th:href="@{/delete/{id}(id=${employee.id})}">Delete</a>
 
     </li>
 </ul>
 
 <form th:object="${newEmployee}" method="post" th:action="@{/employee}">
     ID: <input th:field="*{id}"/> <br/>
+    Name: <input th:field="*{name}"/> <br/>
     Job title: <input th:field="*{job}"/> <br/>
     Salary: <input th:field="*{salary}"/> <br/>
     Employment start date: <input th:field="*{employmentStartDate}"/> <br/>

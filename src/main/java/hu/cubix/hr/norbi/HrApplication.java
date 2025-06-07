@@ -26,12 +26,12 @@ public class HrApplication implements CommandLineRunner {
     public void run(String... args) throws Exception {
 
         List<Employee> employees = List.of(
-                new Employee(1, "Developer 1",     100, LocalDateTime.of(2003, 1, 1, 0, 0)),  // 21+ év
-                new Employee(2, "Developer 2",       100, LocalDateTime.of(2009, 6, 1, 0, 0)),  // 15+ év
-                new Employee(3, "Developer 3",        100, LocalDateTime.of(2014, 5, 1, 0, 0)),  // 10+ év
-                new Employee(4, "Developer 4",           100, LocalDateTime.of(2018, 4, 1, 0, 0)),  // 6+ év
-                new Employee(5, "Developer 5",        100, LocalDateTime.of(2021, 1, 1, 0, 0)),  // 3+ év
-                new Employee(6, "Developer 6",         100, LocalDateTime.of(2023, 5, 1, 0, 0))   // 1 év
+                new Employee(1, "Név 1", "Developer 1",     100, LocalDateTime.of(2003, 1, 1, 0, 0)),  // 21+ év
+                new Employee(2, "Név 2", "Developer 2",       100, LocalDateTime.of(2009, 6, 1, 0, 0)),  // 15+ év
+                new Employee(3, "Név 3", "Developer 3",        100, LocalDateTime.of(2014, 5, 1, 0, 0)),  // 10+ év
+                new Employee(4, "Név 4", "Developer 4",           100, LocalDateTime.of(2018, 4, 1, 0, 0)),  // 6+ év
+                new Employee(5, "Név 5", "Developer 5",        100, LocalDateTime.of(2021, 1, 1, 0, 0)),  // 3+ év
+                new Employee(6, "Név 6","Developer 6",         100, LocalDateTime.of(2023, 5, 1, 0, 0))   // 1 év
         );
 
 
