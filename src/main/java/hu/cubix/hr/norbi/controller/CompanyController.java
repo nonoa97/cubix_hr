@@ -2,141 +2,114 @@ package hu.cubix.hr.norbi.controller;
 
 import hu.cubix.hr.norbi.dto.CompanyDto;
 import hu.cubix.hr.norbi.dto.EmployeeDto;
-import org.springframework.http.ResponseEntity;
+import hu.cubix.hr.norbi.mapper.CompanyMapper;
+import hu.cubix.hr.norbi.mapper.EmployeeMapper;
+import hu.cubix.hr.norbi.model.Company;
+import hu.cubix.hr.norbi.service.CompanyService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/company")
 public class CompanyController {
-
-    public List<CompanyDto> companies = new ArrayList<>(Arrays.asList(
-            new CompanyDto(
-                    1L,
-                    "Company A",
-                    123,
-                    "Budapest, Fő utca 1.",
-                    Arrays.asList(
-                            new EmployeeDto(1, "Name 1", "Developer 1", 100, LocalDateTime.of(2003, 1, 1, 0, 0)),
-                            new EmployeeDto(2, "Name 2", "Developer 2", 100, LocalDateTime.of(2009, 6, 1, 0, 0))
-                    )
-            ),
-            new CompanyDto(
-                    2L,
-                    "Company B",
-                    456,
-                    "Debrecen, Kossuth tér 2.",
-                    Arrays.asList(
-                            new EmployeeDto(3, "Name 3", "Developer 3", 100, LocalDateTime.of(2014, 5, 1, 0, 0)),
-                            new EmployeeDto(4, "Name 4", "Developer 4", 100, LocalDateTime.of(2018, 4, 1, 0, 0))
-                    )
-            ),
-            new CompanyDto(
-                    3L,
-                    "Company C",
-                    789,
-                    "Szeged, Tisza utca 3.",
-                    Arrays.asList(
-                            new EmployeeDto(5, "Name 5", "Developer 5", 100, LocalDateTime.of(2021, 1, 1, 0, 0)),
-                            new EmployeeDto(6, "Name 6", "Developer 6", 100, LocalDateTime.of(2023, 5, 1, 0, 0))
-                    )
-            )
-    ));
+    @Autowired
+    private CompanyMapper companyMapper;
+    @Autowired
+    private CompanyService companyService;
+    @Autowired
+    private EmployeeMapper employeeMapper;
 
 
-    @GetMapping("/getall")
-    public ResponseEntity<List<CompanyDto>> getCompanies(@RequestParam(required = false) boolean full) {
-        if(full) {
-            return ResponseEntity.ok(companies);
-        }else {
-            List<CompanyDto> companiesData = companies.stream().map(c -> new CompanyDto(
-                    c.getId(),
-                    c.getName(),
-                    c.getRegistrationNumber(),
-                    c.getAddress(),
-                    null
-            )).toList();
-            return ResponseEntity.ok(companiesData);
-        }
 
-    }
 
-    @GetMapping("/get/{id}")
-    public ResponseEntity<CompanyDto> getCompanyById(@PathVariable long id, @RequestParam(required = false) boolean full) {
-        CompanyDto companyDto = companies.stream().filter(c -> c.getId() == id).findFirst().orElse(null);
-        if(companyDto == null) {
-            return ResponseEntity.notFound().build();
-        }else if(full) {
-            return ResponseEntity.ok(companyDto);
-        }
-        return ResponseEntity.ok(new CompanyDto(companyDto.getId(),
-                                                companyDto.getName(),
-                                                companyDto.getRegistrationNumber(),
-                                                companyDto.getAddress(),
-                                      null));
+    @GetMapping()
+    public List<?> getCompanies(@RequestParam(name = "full", defaultValue = "false") boolean full) {
 
-    }
+       List<Company> companies = companyService.findAllCompany(full);
 
-    @PostMapping("/create")
-    public ResponseEntity<CompanyDto> createCompany(@RequestBody CompanyDto companyDto) {
-        if(companies.stream().anyMatch(c -> c.getId() == companyDto.getId())) {
-            return ResponseEntity.badRequest().build();
-        }
-        companies.add(companyDto);
-        return ResponseEntity.ok(companyDto);
-    }
-
-    @PutMapping("/update/{id}")
-    public ResponseEntity<CompanyDto> updateCompany(@PathVariable long id, @RequestBody CompanyDto companyDtoRequest) {
-        CompanyDto companyDto = companies.stream().filter(c -> c.getId() == id).findFirst().orElse(null);
-        if(companyDto == null) {
-            return ResponseEntity.notFound().build();
-        } else{
-            companyDto.setName(companyDtoRequest.getName());
-            companyDto.setRegistrationNumber(companyDtoRequest.getRegistrationNumber());
-            companyDto.setAddress(companyDtoRequest.getAddress());
-            companyDto.setEmployees(companyDtoRequest.getEmployees());
-            return ResponseEntity.ok(companyDto);
-        }
+       return full
+               ? companyMapper.companiesToDtos(companies)
+               : companyMapper.companiesToSummaryDtos(companies);
     }
 
 
-    @DeleteMapping("/delete/{id}")
+    @GetMapping("/{id}")
+    public Object getCompanyById(@PathVariable Long id,
+                                 @RequestParam(name = "full", defaultValue = "false") boolean full) {
+
+       Company company =  companyService.findCompany(id, full);
+       if(company == null) {
+           throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+       }
+       return full
+               ? companyMapper.companyToDto(company)
+               : companyMapper.companyToSummaryDto(company);
+
+    }
+
+    @PostMapping()
+    public CompanyDto createCompany(@RequestBody CompanyDto companyDto) {
+        Company company = companyMapper.dtoToCompany(companyDto);
+        Company savedCompany = companyService.createCompany(company);
+        if(savedCompany == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return companyMapper.companyToDto(savedCompany);
+    }
+
+    @PutMapping("/{id}")
+    public CompanyDto updateCompany(@PathVariable long id, @RequestBody CompanyDto companyDto) {
+        CompanyDto companyFullRecord = new CompanyDto(
+                companyDto.id(),
+                companyDto.name(),
+                companyDto.registrationNumber(),
+                companyDto.address(),
+                companyDto.employees());
+
+       Company company = companyMapper.dtoToCompany(companyFullRecord);
+       Company updatedCompany = companyService.updateCompany(company);
+
+       if(updatedCompany == null) {
+           throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+       }
+       return companyMapper.companyToDto(updatedCompany);
+    }
+
+
+    @DeleteMapping("/{id}")
     public void deleteCompany(@PathVariable long id) {
-        companies.removeIf(c -> c.getId() == id);
+        companyService.deleteCompany(id);
     }
 
-    @PostMapping("/add-new-employee/{id}")
-    public ResponseEntity<CompanyDto> addNewEmployee(@PathVariable long id, @RequestBody EmployeeDto employeeDto) {
-        CompanyDto companyDto = companies.stream().filter(c -> c.getId() == id).findFirst().orElse(null);
-        if(companyDto == null) {
-            return ResponseEntity.notFound().build();
+    @PostMapping("/add-new-employee/{companyId}")
+    public CompanyDto addNewEmployee(@PathVariable long companyId, @RequestBody EmployeeDto employeeDto) {
+        Company company = companyService.addNewEmployee(companyId, employeeMapper.dtoToEmployee(employeeDto));
+        if(company == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        companyDto.getEmployees().add(employeeDto);
-        return ResponseEntity.ok(companyDto);
+        return companyMapper.companyToDto(company);
+
     }
 
     @DeleteMapping("delete-employee/{companyId}/{employeeId}")
     public void deleteEmployee(@PathVariable long companyId, @PathVariable long employeeId) {
-        CompanyDto companyDto = companies.stream().filter(c -> c.getId() == companyId).findFirst().orElse(null);
-        companyDto.getEmployees().removeIf(e -> e.getId() == employeeId);
+       companyService.removeEmployee(companyId, employeeId);
 
     }
 
     @PutMapping("update-employees/{id}")
-    public ResponseEntity<CompanyDto> updateEmployeeList(@PathVariable long id,
-                                                         @RequestBody List<EmployeeDto> employeeDtoList) {
+    public CompanyDto updateEmployeeList(@PathVariable long id,
+                                             @RequestBody List<EmployeeDto> employeeDtoList) {
 
-        CompanyDto companyDto = companies.stream().filter(c -> c.getId() == id).findFirst().orElse(null);
-        if(companyDto == null) {
-            return ResponseEntity.notFound().build();
+        Company company = companyService.updateEmployees(id,employeeMapper.dtosToEmployees(employeeDtoList));
+        if(company == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        companyDto.setEmployees(employeeDtoList);
-        return ResponseEntity.ok(companyDto);
+        return companyMapper.companyToDto(company);
 
     }
 
